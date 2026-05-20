@@ -43,14 +43,9 @@ use const ARRAY_FILTER_USE_BOTH;
  * and may break when we change the internals in the future. If you need to
  * serialize a collection use {@link toArray()} and reconstruct the collection
  * manually.
- *
- * @phpstan-template TKey of array-key
- * @phpstan-template T
- * @template-implements Collection<TKey,T>
- * @template-implements Selectable<TKey,T>
  * @phpstan-consistent-constructor
  */
-class ArrayCollection implements Collection, Selectable, Stringable
+class ArrayCollection<TKey: int|string, T> implements Collection<TKey, T>, Selectable<TKey, T>, Stringable
 {
     /**
      * An array containing the entries of this collection.
@@ -77,7 +72,7 @@ class ArrayCollection implements Collection, Selectable, Stringable
     }
 
     #[Override]
-    public function first(): mixed
+    public function first(): T|false
     {
         return reset($this->elements);
     }
@@ -89,44 +84,38 @@ class ArrayCollection implements Collection, Selectable, Stringable
      * instance should be created when constructor semantics have changed.
      *
      * @param array $elements Elements.
-     * @phpstan-param array<K,V> $elements
-     *
-     * @phpstan-return static<K,V>
-     *
-     * @phpstan-template K of array-key
-     * @phpstan-template V
      */
-    protected function createFrom(array $elements): static
+    protected function createFrom<K: int|string, V>(array $elements): static<K, V>
     {
-        return new static($elements);
+        return new static::<K, V>($elements);
     }
 
     #[Override]
-    public function last(): mixed
+    public function last(): T|false
     {
         return end($this->elements);
     }
 
     #[Override]
-    public function key(): int|string|null
+    public function key(): TKey|null
     {
         return key($this->elements);
     }
 
     #[Override]
-    public function next(): mixed
+    public function next(): T|false
     {
         return next($this->elements);
     }
 
     #[Override]
-    public function current(): mixed
+    public function current(): T|false
     {
         return current($this->elements);
     }
 
     #[Override]
-    public function remove(string|int $key): mixed
+    public function remove(TKey $key): T|null
     {
         if (! isset($this->elements[$key]) && ! array_key_exists($key, $this->elements)) {
             return null;
@@ -139,7 +128,7 @@ class ArrayCollection implements Collection, Selectable, Stringable
     }
 
     #[Override]
-    public function removeElement(mixed $element): bool
+    public function removeElement(T $element): bool
     {
         $key = array_search($element, $this->elements, true);
 
@@ -169,7 +158,7 @@ class ArrayCollection implements Collection, Selectable, Stringable
      * @param TKey $offset
      */
     #[Override]
-    public function offsetGet(mixed $offset): mixed
+    public function offsetGet(mixed $offset): T|null
     {
         return $this->get($offset);
     }
@@ -181,7 +170,7 @@ class ArrayCollection implements Collection, Selectable, Stringable
      * @param T         $value
      */
     #[Override]
-    public function offsetSet(mixed $offset, mixed $value): void
+    public function offsetSet(mixed $offset, T $value): void
     {
         if ($offset === null) {
             $this->add($value);
@@ -205,13 +194,13 @@ class ArrayCollection implements Collection, Selectable, Stringable
     }
 
     #[Override]
-    public function containsKey(string|int $key): bool
+    public function containsKey(TKey $key): bool
     {
         return isset($this->elements[$key]) || array_key_exists($key, $this->elements);
     }
 
     #[Override]
-    public function contains(mixed $element): bool
+    public function contains(T $element): bool
     {
         return in_array($element, $this->elements, true);
     }
@@ -225,21 +214,14 @@ class ArrayCollection implements Collection, Selectable, Stringable
         );
     }
 
-    /**
-     * @phpstan-param TMaybeContained $element
-     *
-     * @phpstan-return (TMaybeContained is T ? TKey|false : false)
-     *
-     * @template TMaybeContained
-     */
     #[Override]
-    public function indexOf(mixed $element): int|string|false
+    public function indexOf(T $element): TKey|false
     {
         return array_search($element, $this->elements, true);
     }
 
     #[Override]
-    public function get(string|int $key): mixed
+    public function get(TKey $key): T|null
     {
         return $this->elements[$key] ?? null;
     }
@@ -264,7 +246,7 @@ class ArrayCollection implements Collection, Selectable, Stringable
     }
 
     #[Override]
-    public function set(string|int $key, mixed $value): void
+    public function set(TKey $key, T $value): void
     {
         $this->elements[$key] = $value;
     }
@@ -274,7 +256,7 @@ class ArrayCollection implements Collection, Selectable, Stringable
      * be a backwards-incompatible change to remove this method
      */
     #[Override]
-    public function add(mixed $element): void
+    public function add(T $element): void
     {
         $this->elements[] = $element;
     }
@@ -304,31 +286,28 @@ class ArrayCollection implements Collection, Selectable, Stringable
      * @phpstan-template U
      */
     #[Override]
-    public function map(Closure $func): Collection
+    public function map<U>(Closure $func): Collection<TKey, U>
     {
         return $this->createFrom(array_map($func, $this->elements));
     }
 
     #[Override]
-    public function reduce(Closure $func, mixed $initial = null): mixed
+    public function reduce<TReturn, TInitial = null>(Closure $func, TInitial $initial = null): TReturn|TInitial
     {
         return array_reduce($this->elements, $func, $initial);
     }
 
     /**
      * @phpstan-param Closure(T, TKey):bool $p
-     *
-     * @return static
-     * @phpstan-return static<TKey,T>
      */
     #[Override]
-    public function filter(Closure $p): Collection
+    public function filter(Closure $p): static<TKey, T>
     {
         return $this->createFrom(array_filter($this->elements, $p, ARRAY_FILTER_USE_BOTH));
     }
 
     #[Override]
-    public function findFirst(Closure $p): mixed
+    public function findFirst(Closure $p): T|false
     {
         return array_find(
             $this->elements,
@@ -382,9 +361,8 @@ class ArrayCollection implements Collection, Selectable, Stringable
         return array_slice($this->elements, $offset, $length, true);
     }
 
-    /** @phpstan-return Collection<TKey, T>&Selectable<TKey,T> */
     #[Override]
-    public function matching(Criteria $criteria): Collection
+    public function matching(Criteria $criteria): static<TKey, T>
     {
         $expr     = $criteria->getWhereExpression();
         $filtered = $this->elements;

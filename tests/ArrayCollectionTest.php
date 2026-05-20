@@ -40,7 +40,7 @@ class ArrayCollectionTest extends ArrayCollectionTestCase
  * @template TValue
  * @extends ArrayCollection<TKey, TValue>
  */
-class SerializableArrayCollection extends ArrayCollection
+class SerializableArrayCollection<TKey: int|string, TValue> extends ArrayCollection<TKey, TValue>
 {
     /** @return array<TKey, TValue> */
     public function __serialize(): array

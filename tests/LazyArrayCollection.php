@@ -10,11 +10,11 @@ use Doctrine\Common\Collections\Collection;
 /**
  * Simple lazy collection that used an ArrayCollection as backed collection.
  */
-class LazyArrayCollection extends AbstractLazyCollection
+class LazyArrayCollection<TKey: int|string, T> extends AbstractLazyCollection<TKey, T>
 {
     /** @param Collection<mixed> $collectionOnInitialization Apply the collection only in method doInitialize */
     public function __construct(
-        private readonly Collection $collectionOnInitialization,
+        private readonly Collection<TKey, T> $collectionOnInitialization,
     ) {
     }
 

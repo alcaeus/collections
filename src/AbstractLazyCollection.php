@@ -11,19 +11,15 @@ use Traversable;
 
 /**
  * Lazy collection that is backed by a concrete collection
- *
- * @phpstan-template TKey of array-key
- * @phpstan-template T
- * @template-implements Collection<TKey,T>
- * @template-implements Selectable<TKey,T>
  */
-abstract class AbstractLazyCollection implements Collection, Selectable
+abstract class AbstractLazyCollection<TKey: int|string, T> implements Collection<TKey, T>, Selectable<TKey, T>
 {
     /**
      * The backed collection to use
      *
      * @var Collection<TKey,T>|null
      */
+    // TODO: Collection<TKey, T> leads to assertion error: Assertion failed: (((((*type).type_mask) & (1u << 24)) != 0)), function zend_ce_from_type, file zend_execute.c, line 976.
     protected Collection|null $collection;
 
     protected bool $initialized = false;
@@ -37,7 +33,7 @@ abstract class AbstractLazyCollection implements Collection, Selectable
     }
 
     #[Override]
-    public function add(mixed $element): void
+    public function add(T $element): void
     {
         $this->initialize();
 
@@ -52,7 +48,7 @@ abstract class AbstractLazyCollection implements Collection, Selectable
     }
 
     #[Override]
-    public function contains(mixed $element): bool
+    public function contains(T $element): bool
     {
         $this->initialize();
 
@@ -68,7 +64,7 @@ abstract class AbstractLazyCollection implements Collection, Selectable
     }
 
     #[Override]
-    public function remove(string|int $key): mixed
+    public function remove(TKey $key): T|null
     {
         $this->initialize();
 
@@ -76,7 +72,7 @@ abstract class AbstractLazyCollection implements Collection, Selectable
     }
 
     #[Override]
-    public function removeElement(mixed $element): bool
+    public function removeElement(T $element): bool
     {
         $this->initialize();
 
@@ -84,7 +80,7 @@ abstract class AbstractLazyCollection implements Collection, Selectable
     }
 
     #[Override]
-    public function containsKey(string|int $key): bool
+    public function containsKey(TKey $key): bool
     {
         $this->initialize();
 
@@ -92,7 +88,7 @@ abstract class AbstractLazyCollection implements Collection, Selectable
     }
 
     #[Override]
-    public function get(string|int $key): mixed
+    public function get(TKey $key): T|null
     {
         $this->initialize();
 
@@ -116,7 +112,7 @@ abstract class AbstractLazyCollection implements Collection, Selectable
     }
 
     #[Override]
-    public function set(string|int $key, mixed $value): void
+    public function set(TKey $key, T $value): void
     {
         $this->initialize();
         $this->collection->set($key, $value);
@@ -187,7 +183,7 @@ abstract class AbstractLazyCollection implements Collection, Selectable
     }
 
     #[Override]
-    public function filter(Closure $p): Collection
+    public function filter(Closure $p): Collection<TKey, T>
     {
         $this->initialize();
 
@@ -203,7 +199,7 @@ abstract class AbstractLazyCollection implements Collection, Selectable
     }
 
     #[Override]
-    public function map(Closure $func): Collection
+    public function map<U>(Closure $func): Collection<TKey, U>
     {
         $this->initialize();
 
@@ -211,7 +207,7 @@ abstract class AbstractLazyCollection implements Collection, Selectable
     }
 
     #[Override]
-    public function reduce(Closure $func, mixed $initial = null): mixed
+    public function reduce<TReturn, TInitial = null>(Closure $func, TInitial $initial = null): TReturn|TInitial
     {
         $this->initialize();
 
@@ -226,9 +222,8 @@ abstract class AbstractLazyCollection implements Collection, Selectable
         return $this->collection->partition($p);
     }
 
-    /** @template TMaybeContained */
     #[Override]
-    public function indexOf(mixed $element): string|int|false
+    public function indexOf(T $element): TKey|false
     {
         $this->initialize();
 
@@ -266,7 +261,7 @@ abstract class AbstractLazyCollection implements Collection, Selectable
 
     /** @param TKey $offset */
     #[Override]
-    public function offsetGet(mixed $offset): mixed
+    public function offsetGet(mixed $offset): T|null
     {
         $this->initialize();
 
@@ -278,7 +273,7 @@ abstract class AbstractLazyCollection implements Collection, Selectable
      * @param T         $value
      */
     #[Override]
-    public function offsetSet(mixed $offset, mixed $value): void
+    public function offsetSet(mixed $offset, T $value): void
     {
         $this->initialize();
         $this->collection->offsetSet($offset, $value);

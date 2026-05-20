@@ -15,18 +15,12 @@ namespace Doctrine\Common\Collections;
  * utilizing the query APIs, for example SQL in the ORM. Applications using
  * this API can implement efficient database access without having to ask the
  * EntityManager or Repositories.
- *
- * @phpstan-template TKey as array-key
- * @phpstan-template-covariant T
  */
-interface Selectable
+interface Selectable<TKey: int|string, +T>
 {
     /**
      * Selects all elements from a selectable that match the expression and
      * returns a new collection containing these elements and preserved keys.
-     *
-     * @return ReadableCollection<mixed>&Selectable<mixed>
-     * @phpstan-return ReadableCollection<TKey,T>&Selectable<TKey,T>
      */
-    public function matching(Criteria $criteria): ReadableCollection;
+    public function matching(Criteria $criteria): ReadableCollection<TKey, T>;
 }

@@ -24,21 +24,13 @@ use Override;
  * You can not rely on the internal iterator of the collection being at a certain
  * position unless you explicitly positioned it before. Prefer iteration with
  * external iterators.
- *
- * @phpstan-template TKey of array-key
- * @phpstan-template T
- * @template-extends ReadableCollection<TKey, T>
- * @template-extends ArrayAccess<TKey, T>
  */
-interface Collection extends ReadableCollection, ArrayAccess
+interface Collection<TKey: int|string, T> extends ReadableCollection<TKey, T>, ArrayAccess
 {
     /**
      * Adds an element at the end of the collection.
-     *
-     * @param mixed $element The element to add.
-     * @phpstan-param T $element
      */
-    public function add(mixed $element): void;
+    public function add(T $element): void;
 
     /**
      * Clears the collection, removing all elements.
@@ -48,33 +40,21 @@ interface Collection extends ReadableCollection, ArrayAccess
     /**
      * Removes the element at the specified index from the collection.
      *
-     * @param string|int $key The key/index of the element to remove.
-     * @phpstan-param TKey $key
-     *
-     * @return mixed The removed element or NULL, if the collection did not contain the element.
-     * @phpstan-return T|null
+     * @return T|null The removed element or NULL, if the collection did not contain the element.
      */
-    public function remove(string|int $key): mixed;
+    public function remove(TKey $key): T|null;
 
     /**
      * Removes the specified element from the collection, if it is found.
      *
-     * @param mixed $element The element to remove.
-     * @phpstan-param T $element
-     *
      * @return bool TRUE if this collection contained the specified element, FALSE otherwise.
      */
-    public function removeElement(mixed $element): bool;
+    public function removeElement(T $element): bool;
 
     /**
      * Sets an element in the collection at the specified key/index.
-     *
-     * @param string|int $key   The key/index of the element to set.
-     * @param mixed      $value The element to set.
-     * @phpstan-param TKey $key
-     * @phpstan-param T $value
      */
-    public function set(string|int $key, mixed $value): void;
+    public function set(TKey $key, T $value): void;
 
     /**
      * @phpstan-param Closure(T):U $func
@@ -85,7 +65,7 @@ interface Collection extends ReadableCollection, ArrayAccess
      * @phpstan-template U
      */
     #[Override]
-    public function map(Closure $func): self;
+    public function map<U>(Closure $func): self<TKey, U>;
 
     /**
      * @phpstan-param Closure(T, TKey):bool $p
@@ -94,7 +74,7 @@ interface Collection extends ReadableCollection, ArrayAccess
      * @phpstan-return Collection<TKey, T>
      */
     #[Override]
-    public function filter(Closure $p): self;
+    public function filter(Closure $p): self<TKey, T>;
 
     /**
      * @phpstan-param Closure(TKey, T):bool $p

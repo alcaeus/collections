@@ -8,27 +8,15 @@ use Closure;
 use Countable;
 use IteratorAggregate;
 
-/**
- * @phpstan-template TKey of array-key
- * @template-covariant T
- * @template-extends IteratorAggregate<TKey, T>
- * @template-extends Selectable<TKey, T>
- */
-interface ReadableCollection extends Countable, IteratorAggregate, Selectable
+interface ReadableCollection<TKey: int|string, T> extends Countable, IteratorAggregate, Selectable<TKey, T>
 {
     /**
      * Checks whether an element is contained in the collection.
      * This is an O(n) operation, where n is the size of the collection.
      *
-     * @param mixed $element The element to search for.
-     * @phpstan-param TMaybeContained $element
-     *
      * @return bool TRUE if the collection contains the element, FALSE otherwise.
-     * @phpstan-return (TMaybeContained is T ? bool : false)
-     *
-     * @template TMaybeContained
      */
-    public function contains(mixed $element): bool;
+    public function contains(T $element): bool;
 
     /**
      * Checks whether the collection is empty (contains no elements).
@@ -40,84 +28,63 @@ interface ReadableCollection extends Countable, IteratorAggregate, Selectable
     /**
      * Checks whether the collection contains an element with the specified key/index.
      *
-     * @param string|int $key The key/index to check for.
-     * @phpstan-param TKey $key
-     *
      * @return bool TRUE if the collection contains an element with the specified key/index,
      *              FALSE otherwise.
      */
-    public function containsKey(string|int $key): bool;
+    public function containsKey(TKey $key): bool;
 
     /**
      * Gets the element at the specified key/index.
-     *
-     * @param string|int $key The key/index of the element to retrieve.
-     * @phpstan-param TKey $key
-     *
-     * @phpstan-return T|null
      */
-    public function get(string|int $key): mixed;
+    public function get(TKey $key): ?T;
 
     /**
      * Gets all keys/indices of the collection.
      *
-     * @return int[]|string[] The keys/indices of the collection, in the order of the corresponding
+     * @return list<TKey> The keys/indices of the collection, in the order of the corresponding
      *               elements in the collection.
-     * @phpstan-return list<TKey>
      */
     public function getKeys(): array;
 
     /**
      * Gets all values of the collection.
      *
-     * @return mixed[] The values of all elements in the collection, in the
+     * @return list<T> The values of all elements in the collection, in the
      *                 order they appear in the collection.
-     * @phpstan-return list<T>
      */
     public function getValues(): array;
 
     /**
      * Gets a native PHP array representation of the collection.
      *
-     * @return mixed[]
-     * @phpstan-return array<TKey,T>
+     * @return array<TKey, T>
      */
     public function toArray(): array;
 
     /**
      * Sets the internal iterator to the first element in the collection and returns this element.
-     *
-     * @phpstan-return T|false
      */
-    public function first(): mixed;
+    public function first(): T|false;
 
     /**
      * Sets the internal iterator to the last element in the collection and returns this element.
-     *
-     * @phpstan-return T|false
      */
-    public function last(): mixed;
+    public function last(): T|false;
 
     /**
      * Gets the key/index of the element at the current iterator position.
-     *
-     * @phpstan-return TKey|null
      */
-    public function key(): int|string|null;
+    public function key(): ?TKey;
 
     /**
      * Gets the element of the collection at the current iterator position.
-     *
-     * @phpstan-return T|false
      */
-    public function current(): mixed;
+    public function current(): T|false;
 
     /**
      * Moves the internal iterator position to the next element and returns this element.
-     *
-     * @phpstan-return T|false
      */
-    public function next(): mixed;
+    public function next(): T|false;
 
     /**
      * Extracts a slice of $length elements starting at position $offset from the Collection.
@@ -148,26 +115,17 @@ interface ReadableCollection extends Countable, IteratorAggregate, Selectable
      * Returns all the elements of this collection that satisfy the predicate p.
      * The order of the elements is preserved.
      *
-     * @param Closure $p The predicate used for filtering.
      * @phpstan-param Closure(T, TKey):bool $p
-     *
-     * @return ReadableCollection<mixed> A collection with the results of the filter operation.
-     * @phpstan-return ReadableCollection<TKey, T>
      */
-    public function filter(Closure $p): self;
+    public function filter(Closure $p): self<TKey, T>;
 
     /**
      * Applies the given function to each element in the collection and returns
      * a new collection with the elements returned by the function.
      *
      * @phpstan-param Closure(T):U $func
-     *
-     * @return ReadableCollection<mixed>
-     * @phpstan-return ReadableCollection<TKey, U>
-     *
-     * @phpstan-template U
      */
-    public function map(Closure $func): self;
+    public function map<U>(Closure $func): self<TKey, T>;
 
     /**
      * Partitions this collection in two collections according to a predicate.
@@ -186,7 +144,6 @@ interface ReadableCollection extends Countable, IteratorAggregate, Selectable
     /**
      * Tests whether the given predicate p holds for all elements of this collection.
      *
-     * @param Closure $p The predicate.
      * @phpstan-param Closure(TKey, T):bool $p
      *
      * @return bool TRUE, if the predicate yields TRUE for all elements, FALSE otherwise.
@@ -198,39 +155,25 @@ interface ReadableCollection extends Countable, IteratorAggregate, Selectable
      * that means not only the value but also the type must match.
      * For objects this means reference equality.
      *
-     * @param mixed $element The element to search for.
-     * @phpstan-param TMaybeContained $element
-     *
-     * @return int|string|bool The key/index of the element or FALSE if the element was not found.
-     * @phpstan-return (TMaybeContained is T ? TKey|false : false)
-     *
-     * @template TMaybeContained
+     * @return int|string|false The key/index of the element or FALSE if the element was not found.
      */
-    public function indexOf(mixed $element): int|string|false;
+    public function indexOf(T $element): TKey|false;
 
     /**
      * Returns the first element of this collection that satisfies the predicate p.
      *
-     * @param Closure $p The predicate.
      * @phpstan-param Closure(TKey, T):bool $p
      *
-     * @return mixed The first element respecting the predicate,
+     * @return T|null The first element respecting the predicate,
      *               null if no element respects the predicate.
-     * @phpstan-return T|null
      */
-    public function findFirst(Closure $p): mixed;
+    public function findFirst(Closure $p): ?T;
 
     /**
      * Applies iteratively the given function to each element in the collection,
      * so as to reduce the collection to a single value.
      *
      * @phpstan-param Closure(TReturn|TInitial, T):TReturn $func
-     * @phpstan-param TInitial $initial
-     *
-     * @phpstan-return TReturn|TInitial
-     *
-     * @phpstan-template TReturn
-     * @phpstan-template TInitial
      */
-    public function reduce(Closure $func, mixed $initial = null): mixed;
+    public function reduce<TReturn, TInitial = null>(Closure $func, TInitial $initial = null): TReturn|TInitial;
 }
